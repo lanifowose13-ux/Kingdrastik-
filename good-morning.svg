@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e2a5a"/>
+      <stop offset="0.55" stop-color="#e8704a"/>
+      <stop offset="1" stop-color="#ffd27a"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff6c8"/>
+      <stop offset="1" stop-color="#ffb347"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <g fill="#fff" opacity="0.8">
+    <circle cx="90" cy="60" r="2"/><circle cx="220" cy="35" r="1.5"/><circle cx="400" cy="50" r="2"/>
+    <circle cx="560" cy="30" r="1.5"/><circle cx="700" cy="70" r="2"/><circle cx="320" cy="90" r="1.5"/>
+  </g>
+  <g stroke="#ffd27a" stroke-width="5" stroke-linecap="round" opacity="0.7">
+    <line x1="400" y1="215" x2="400" y2="165"/><line x1="470" y1="235" x2="505" y2="200"/>
+    <line x1="330" y1="235" x2="295" y2="200"/><line x1="515" y1="290" x2="565" y2="280"/>
+    <line x1="285" y1="290" x2="235" y2="280"/>
+  </g>
+  <circle cx="400" cy="340" r="95" fill="url(#sun)"/>
+  <path d="M0 380 Q150 320 300 370 T600 360 T800 380 V500 H0Z" fill="#2b2f4a"/>
+  <path d="M0 430 Q200 380 400 430 T800 420 V500 H0Z" fill="#171a2e"/>
+  <!-- coffee mug -->
+  <g transform="translate(615,345)">
+    <rect x="0" y="0" width="70" height="60" rx="8" fill="#f4efe6"/>
+    <path d="M70 15 q28 0 28 20 q0 20 -28 20" fill="none" stroke="#f4efe6" stroke-width="9"/>
+    <rect x="6" y="6" width="58" height="10" fill="#6b3f26"/>
+    <g stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.8">
+      <path d="M20 -8 q-8 -12 0 -22 q8 -10 0 -20"/><path d="M45 -8 q-8 -12 0 -22 q8 -10 0 -20"/>
+    </g>
+  </g>
+  <text x="400" y="110" text-anchor="middle" font-family="Georgia, serif" font-size="64" font-weight="bold" fill="#fff" stroke="#1e2a5a" stroke-width="1">Good Morning,</text>
+  <text x="400" y="170" text-anchor="middle" font-family="Georgia, serif" font-size="52" font-weight="bold" fill="#ffe9a8">Kingdrastik!</text>
+  <text x="400" y="470" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="26" fill="#ffd27a">Rise up. Today is yours. For honor! ⚔️</text>
+</svg>
