@@ -77,11 +77,15 @@ Settlement stages by population: Village, Town, City, Megapolis. The world is en
 | File | Role |
 | --- | --- |
 | `index.html` | Layout, panels, founding screen. |
-| `app.js` | The whole simulation: memories, residents, economy, politics, services, unrest, land growth, UI, and the 2D fallback renderer. |
+| `src/*.js` | The simulation, split into 13 ordered files (models, config, terrain, world, rules, services, factions, economy, camera, simulation, render2d, ui, main). See `ARCHITECTURE.md`. |
+| `schema/world.schema.json` | JSON Schema for `world.json`. |
+| `scripts/check.mjs` | Fast checks (syntax, schema, importer). |
 | `r3d.js` | The Three.js 3D renderer. Reads simulation globals; terrain, water shader, instanced buildings, roads, people, cars, sky, follow camera. |
 | `ingest.py` | Memory importer. |
 | `world.json` | Your memories (not committed). `world.sample.json` is a synthetic demo. |
 | `vendor/` | three.js r160 and OrbitControls (MIT). |
+
+See `DATA_MODELS.md` for every data model.
 
 The simulation is deterministic: the same `world.json` and settings always produce the same history. All randomness is seeded from the memory index.
 

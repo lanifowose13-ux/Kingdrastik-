@@ -27,6 +27,16 @@ Only a date, a theme, the source AI and a one-line summary are stored. Personal 
 
 - `docs/GAME_DESIGN.md`: the game design document.
 - `docs/LORE.md`: the world's background and story.
+- `docs/DATA_MODELS.md`: every data model, the stage state machine and the Memory Brain mapping.
+- `docs/ARCHITECTURE.md`: the module map, what the refactor changed, and the next refactors.
+
+## Checks
+
+```bash
+node scripts/check.mjs
+```
+
+Checks syntax of every source file, the data model against `schema/world.schema.json`, the sample world, and the importer (formats, themes, privacy, de-duplication).
 
 ## Controls
 
