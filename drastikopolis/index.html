@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drastikopolis – The Living World</title>
+<meta name="claude:search" content="A self-running top-down city simulation in the style of Citystate and Cities Skylines. An island with water, forests and hills fills with named residents who walk, work, sleep, chat and build houses and halls through day and night. They gather in a council to pass laws as the settlement grows from a village to a megapolis. Pan, zoom, scrub the timeline and click a resident to read their life.">
+<style>
+:root{--ink:#2B2418;--gold:#B8892B;--ivory:#FBF7EC;--red:#8C2F2F;--sub:#5A4518}
+*{box-sizing:border-box}
+body{margin:0;background:#16130d;color:var(--ink);font-family:Georgia,'Times New Roman',serif;line-height:1.4}
+.app{display:flex;flex-wrap:wrap;min-height:100vh}
+.stage{flex:1 1 640px;position:relative;min-width:0;height:min(100vh,900px);min-height:420px;background:#0f2a3a}
+#cv{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.hud{position:absolute;left:12px;top:10px;color:#fff;text-shadow:0 1px 3px #000;font-size:15px;pointer-events:none}
+.hud h1{margin:0;font-size:24px;letter-spacing:.08em}
+.banner{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(251,247,236,.96);border:2px solid var(--gold);border-radius:8px;padding:10px 22px;font-weight:700;color:var(--red);letter-spacing:.06em;opacity:0;transition:opacity .5s;pointer-events:none;text-align:center}
+.banner.on{opacity:1}
+.panel{flex:0 1 400px;background:var(--ivory);padding:14px;display:flex;flex-direction:column;gap:12px;max-height:min(100vh,900px);overflow:auto}
+.card{background:#fff;border:1px solid #d9c9a0;border-radius:8px;padding:12px 14px}
+h2{margin:0 0 8px;font-size:13px;letter-spacing:.14em;color:var(--sub)}
+.big{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+.big b{font-size:20px;display:block}
+.ctls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+button.ctl,select{font:inherit;font-size:15px;padding:8px 14px;min-height:44px;border:1px solid var(--ink);background:var(--ivory);color:var(--ink);border-radius:6px;cursor:pointer}
+button.ctl:hover{background:#efe3c0}
+input[type=range]{width:100%;min-height:40px;accent-color:var(--gold)}
+ul{margin:0;padding-left:18px;font-size:14px}
+li{margin:3px 0}
+li.law{color:var(--red);font-weight:700}
+#who b{color:var(--red)}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="stage" id="stage">
+<canvas id="cv" aria-label="The world of Drastikopolis"></canvas>
+<canvas id="gl" aria-label="3D view of Drastikopolis" style="position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:none"></canvas>
+<div class="hud"><div style="display:flex;align-items:center;gap:10px"><canvas id="flag" width="48" height="30" style="width:48px;height:30px;cursor:default"></canvas><h1 id="title">DRASTIKOPOLIS</h1></div><div id="hudline"></div></div>
+<div class="banner" id="banner"></div>
+<div id="found" style="display:none;position:absolute;inset:0;background:rgba(10,18,30,.82);align-items:center;justify-content:center;z-index:10;padding:12px"><div class="card" style="max-width:420px;width:100%">
+<h2 style="font-size:15px">FOUNDING OF THE STATE</h2>
+<label for="f_name" style="font-size:14px">State name</label><input id="f_name" value="Drastikopolis" style="width:100%;font:inherit;padding:8px;margin:4px 0 10px;min-height:40px">
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><canvas id="f_flag" width="96" height="60" style="width:96px;height:60px;cursor:default"></canvas>
+<label style="font-size:13px">Colour 1<br><input type="color" id="f_c1" value="#B8892B"></label><label style="font-size:13px">Colour 2<br><input type="color" id="f_c2" value="#2B2418"></label>
+<label style="font-size:13px">Pattern<br><select id="f_pat"><option value="bands">Band</option><option value="stripes">Stripe</option><option value="cross">Cross</option><option value="diag">Diagonal</option></select></label></div>
+<label for="f_ideo" style="font-size:14px">Ideology</label><select id="f_ideo" style="width:100%;margin:4px 0 10px"><option value="lib">Liberal democracy: individual freedom, limited government</option><option value="soc">Socialist welfare state: a powerful government as provider</option><option value="dic">Dictatorship: security first, the state owns the mines</option></select>
+<label for="f_adv" style="font-size:14px">Economic advisors</label><select id="f_adv" style="width:100%;margin:4px 0 10px"><option value="key">Keynesians: regulate and spend to boost the economy</option><option value="aus">Austrians: free markets, little spending</option></select>
+<button class="ctl" id="f_go" style="width:100%">Found the state</button><p style="font-size:12px;color:#5A4518;margin:8px 0 0">The founder decides automatically in <b id="f_count">15</b> seconds. After that, every choice is made by the founder.</p></div></div>
+</div>
+<div class="panel">
+<div class="card">
+<div class="big"><div>Date<b id="date"></b></div><div>Residents<b id="bld">0</b></div><div>Districts<b id="dst">0</b></div><div>Stage<b id="stg">Village</b></div></div>
+<label for="scrub" style="display:block;margin-top:8px;font-size:12px;letter-spacing:.1em;color:var(--sub)">TIMELINE</label>
+<input type="range" id="scrub" min="0" max="649" value="0">
+<div class="ctls">
+<button class="ctl" id="play">Pause</button>
+<button class="ctl" id="reset">Restart</button>
+<button class="ctl" id="zone">Zoning view</button>
+<button class="ctl" id="svcv">Coverage view</button>
+<button class="ctl" id="follow">Follow a resident</button>
+<button class="ctl" id="nextres">Next resident</button>
+<label for="regime" style="display:flex;align-items:center;gap:6px">Rule <select id="regime"><option value="lib">Liberal democracy</option><option value="soc">Socialist welfare state</option><option value="dic">Dictatorship</option></select></label>
+<label for="adv" style="display:flex;align-items:center;gap:6px">Advisors <select id="adv"><option value="key">Keynesians</option><option value="aus">Austrians</option></select></label>
+<button class="ctl" id="refound">Re-found state</button>
+<label for="speed" style="display:flex;align-items:center;gap:6px">Speed <select id="speed"><option value="4">Slow</option><option value="10" selected>Normal</option><option value="30">Fast</option><option value="80">Very fast</option></select></label>
+</div>
+<p style="font-size:13px;color:var(--sub);margin:8px 0 0">Drag to orbit, right-drag to pan, scroll to zoom, click a resident to read their life. "Follow a resident" cycles chase view, street view and off.</p>
+</div>
+<div class="card"><h2>CITY BUDGET</h2><div class="big"><div>Treasury<b id="tre">0</b></div><div>Loan<b id="loan">0</b></div><div>Income/day<b id="inc">0</b></div><div>Costs/day<b id="exp">0</b></div><div>Tax<b id="tax">9%</b></div></div><div style="margin:6px 0;font-weight:700" id="bk"></div><div id="cost" style="font-size:13px;margin:4px 0"></div><div id="dem" style="margin:6px 0"></div><canvas id="chart" width="360" height="70" style="width:100%;height:70px;cursor:default" aria-label="Treasury over time"></canvas><p style="font-size:12px;color:#5A4518;margin:4px 0 0">Zones: orange commercial, purple industrial, blue civic, green residential.</p></div>
+<div class="card"><h2>MEMORY BRAIN</h2><div id="brain"></div>
+<details style="margin-top:8px"><summary style="cursor:pointer;font-size:14px">District charters, promotion gates and update rules</summary><div style="font-size:13px;line-height:1.45;margin-top:6px">
+<p style="margin:4px 0"><b>Engineering:</b> code, architecture, CLI setups, AI OS dashboards, UI prototypes. Keep active specs, archive superseded scripts. Conflicts: explicit user override, then latest dated working build, then prior notes.</p>
+<p style="margin:4px 0"><b>Creative design:</b> prompts, visual identity, typography, 3D modeling, layout specs. Keep canonical style rules and final prompts, prune rough drafts. Conflicts: latest approved aesthetic pass wins.</p>
+<p style="margin:4px 0"><b>Media and gaming:</b> game builds, vehicle rosters, settings, progression, anime and lore. Append dated state updates, never assume unverified upgrades. Conflicts: explicit user correction beats inferred game metadata.</p>
+<p style="margin:4px 0"><b>Active projects:</b> builds, milestones, blockers, next actions. Move completed milestones to archive. Conflicts: latest dated status wins.</p>
+<p style="margin:4px 0"><b>Personal ops:</b> hardware, local setup, preferences, recurring workflows. Keep current config, close resolved hardware issues. Conflicts: current confirmation overrides past failure logs.</p>
+<p style="margin:6px 0 2px"><b>Promotion gates.</b> Stage 1 Seed (small outpost hut): a raw memory with no neighbours. Stage 2 Consolidated (city house): has a date, a source AI and at least one linked memory in its district within 14 days. Stage 3 Core (megalopolis tower): ten or more links in a district of twenty or more memories.</p>
+<p style="margin:2px 0"><b>Update rules.</b> Never overwrite silently, newer facts supersede older ones. Order of trust: explicit user statement, newest dated record, inferred summary. Flag nodes with 3 or more conflicts, 90 idle days in active projects, or zero links.</p></div></details></div>
+<div class="card"><h2>THE NATION</h2><div id="nation"></div></div>
+<div class="card"><h2>FACTIONS</h2><div id="fac"></div><p style="font-size:12px;color:#5A4518;margin:4px 0 0">Residents are coloured by faction. Laws please some factions and anger others. Angry factions protest at the palace.</p></div>
+<div class="card"><h2>PUBLIC SERVICES</h2><ul id="svc"></ul></div>
+<div class="card" id="who" aria-live="polite">Click a resident.</div>
+<div class="card"><h2>TOWN CRIER</h2><ul id="log"></ul></div>
+<div class="card"><h2>LAWS VOTED BY THE RESIDENTS</h2><ul id="laws"><li>None yet.</li></ul></div>
+<div class="card"><h2>MEMORY LEDGER</h2><ul id="ledger"></ul></div>
+</div>
+</div>
+<script src="app.js"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module" src="r3d.js"></script>
+</body>
+</html>
