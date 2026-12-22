@@ -20,6 +20,7 @@ Your portfolio is saved on each device. Cross-device sync only runs in the Claud
 - `app/`: the app manifest, service worker and icons.
 - `scripts/build-app.mjs`: builds `dist/` (the installable app) from the two above. Run `node scripts/build-app.mjs`.
 - `.github/workflows/deploy-app.yml`: builds and deploys `dist/` to GitHub Pages on every push to `main` (or the current working branch).
+- `wrangler.jsonc`: lets the Cloudflare build (Workers Builds) build and publish the same `dist/` folder.
 
 ## Turning on hosting (once)
 
